@@ -5,6 +5,8 @@ from database.dao import DAO
 class Model:
     def __init__(self):
         self.G = nx.Graph()
+        self._nodes = None
+        self._edges = None
 
     def build_graph(self, year: int):
         """
@@ -14,6 +16,16 @@ class Model:
         :param year: anno limite fino al quale selezionare le connessioni da includere.
         """
         # TODO
+        self._nodes = DAO.get_all_rifugi(year)
+        self._edges = DAO.get_all_connessioni(self._nodes, year)
+
+        self.G.clear()
+
+        self.G.add_nodes_from(self._nodes.values())
+        self.G.add_edges_from([
+            (c.rifugio1, c.rifugio2) for c in self._edges.values()
+        ])
+
 
     def get_nodes(self):
         """
@@ -21,6 +33,7 @@ class Model:
         :return: lista dei rifugi presenti nel grafo.
         """
         # TODO
+        return list(self.G.nodes)
 
     def get_num_neighbors(self, node):
         """
@@ -29,6 +42,7 @@ class Model:
         :return: numero di vicini diretti del nodo indicato
         """
         # TODO
+        return len(list(self.G.neighbors(node)))
 
     def get_num_connected_components(self):
         """
@@ -36,6 +50,7 @@ class Model:
         :return: numero di componenti connesse
         """
         # TODO
+        return nx.number_connected_components(self.G)
 
     def get_reachable(self, start):
         """
@@ -53,5 +68,18 @@ class Model:
 
         return a
         """
-
         # TODO
+
+        # il modo piu facile è:
+
+        a = self.get_reachable_bfs_tree(start)
+        return a
+
+    def get_reachable_bfs_tree(self, start):
+        tree = nx.bfs_tree(self.G, start)
+        nodes = list(tree.nodes())
+        if start in nodes:
+            nodes.remove(start)
+        return nodes
+
+
